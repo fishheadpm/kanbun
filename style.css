@@ -98,3 +98,13 @@ button:active {
 #answerArea button:last-of-type {
   background: #b64646;
 }
+
+
+#roundButtons button {
+  background: #1f4f8f;
+  font-weight: bold;
+}
+
+#roundSelectArea {
+  margin-bottom: 10px;
+}

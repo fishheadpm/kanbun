@@ -4,9 +4,9 @@ let queue = [];
 let index = 0;
 let history = {};
 
-const STORAGE_PREFIX = 'kanbun_quiz_v1';
+const STORAGE_PREFIX = 'kanbun_quiz_v2';
 
-fetch('data.json?v=1')
+fetch('data.json?v=2')
   .then(res => res.json())
   .then(json => {
     data = json;
@@ -34,14 +34,17 @@ function renderRoundButtons() {
     btn.onclick = () => {
       currentRound = round;
       updateSelectedRound();
+      start(); // セクション名を押したら、そのまま問題開始
     };
     area.appendChild(btn);
   });
 }
 
 function updateSelectedRound() {
-  document.getElementById('selectedRound').textContent =
-    currentRound ? `選択中：${currentRound.name}` : '';
+  const el = document.getElementById('selectedRound');
+  if (el) {
+    el.textContent = currentRound ? `選択中：${currentRound.name}` : '';
+  }
 }
 
 function start() {
@@ -60,6 +63,11 @@ function continueGame() {
 }
 
 function next() {
+  if (!currentRound || !queue.length) {
+    start();
+    return;
+  }
+
   if (index >= queue.length) {
     alert('終了');
     backToMenu();
@@ -75,7 +83,7 @@ function next() {
 
   document.getElementById('roundName').textContent = currentRound.name;
   document.getElementById('progress').textContent = `${index + 1} / ${queue.length}`;
-  document.getElementById('question').textContent = q.japanese;
+  document.getElementById('question').textContent = getQuestionText(q);
   document.getElementById('answerArea').classList.add('hidden');
 
   document.getElementById('menuScreen').classList.add('hidden');
@@ -84,7 +92,8 @@ function next() {
 
 function showAnswer() {
   const q = getQ();
-  document.getElementById('answer').textContent = q.english;
+  if (!q) return;
+  document.getElementById('answer').textContent = getAnswerText(q);
   document.getElementById('answerArea').classList.remove('hidden');
 }
 
@@ -95,16 +104,28 @@ function correct() {
 }
 
 function wrong() {
-  const id = getQ().id;
+  const q = getQ();
+  if (!q) return;
+
+  const id = q.id;
   history[id] = (history[id] || 0) + 1;
   queue.push(id);
   index++;
+
   save();
   next();
 }
 
 function getQ() {
   return currentRound.questions.find(q => q.id === queue[index]);
+}
+
+function getQuestionText(q) {
+  return q.japanese || q.question || '';
+}
+
+function getAnswerText(q) {
+  return q.english || q.answer || '';
 }
 
 function save() {
@@ -116,9 +137,11 @@ function load() {
   const p = JSON.parse(localStorage.getItem(storageKey('progress')));
   history = JSON.parse(localStorage.getItem(storageKey('history'))) || {};
 
-  if (p && p.queue && p.queue.length) {
+  const validIds = new Set(currentRound.questions.map(q => q.id));
+
+  if (p && Array.isArray(p.queue) && p.queue.length && p.queue.every(id => validIds.has(id))) {
     queue = p.queue;
-    index = p.index;
+    index = p.index || 0;
   } else {
     start();
   }
@@ -140,7 +163,7 @@ function showHistory() {
   for (let id in history) {
     const q = currentRound.questions.find(q => q.id === id);
     if (q) {
-      text += `問題：${q.japanese}\n答え：${q.english}\n間違い回数：${history[id]}\n\n`;
+      text += `問題：${getQuestionText(q)}\n答え：${getAnswerText(q)}\n間違い回数：${history[id]}\n\n`;
     }
   }
 

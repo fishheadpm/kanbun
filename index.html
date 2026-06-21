@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>漢文 一問一答</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -14,16 +14,16 @@
 
 <div id="menuScreen">
   <div id="roundSelectArea">
-    <p class="label">出題範囲を選択</p>
+    <p class="label">出題範囲を選択すると開始します</p>
     <div id="roundButtons"></div>
   </div>
 
   <div id="selectedRound" class="selected"></div>
 
-  <button onclick="start()">最初から</button>
-  <button onclick="continueGame()">続きから</button>
-  <button onclick="showHistory()">間違えた履歴</button>
-  <button onclick="resetHistory()">履歴リセット</button>
+  <button onclick="start()">選択中の範囲を最初から</button>
+  <button onclick="continueGame()">選択中の範囲を続きから</button>
+  <button onclick="showHistory()">選択中の範囲の間違えた履歴</button>
+  <button onclick="resetHistory()">選択中の範囲の履歴リセット</button>
 </div>
 
 <div id="quizScreen" class="hidden">
@@ -45,6 +45,6 @@
 
 </div>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
